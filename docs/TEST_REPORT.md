@@ -14,6 +14,13 @@ The figures below are from the run on 11 Dec 2026.
 The backend integration tests start a real `mongod` process for each run. Nothing in the app is mocked or stored in
 memory instead of the database.
 
+## Tests at every commit
+
+The **TDD history check** workflow (`.github/workflows/history.yml`) checks out every commit in order and runs both
+suites, so the red → green pattern can be verified rather than taken on trust: each `(red)` commit fails because its
+tests come before the code, and every other commit passes. The table is in that workflow's run summary on the
+[Actions tab](https://github.com/Muralikrishn123/stub-event-tickets/actions/workflows/history.yml).
+
 ## Backend coverage (Jest)
 
 | File | % Stmts | % Branch | % Funcs | % Lines |

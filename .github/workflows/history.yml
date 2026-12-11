@@ -1,0 +1,24 @@
+name: TDD history check
+
+# Runs the tests at every commit to show the red → green pattern:
+# "(red)" commits fail on purpose, every other commit passes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/history.yml
+      - .github/scripts/verify-history.sh
+
+jobs:
+  history:
+    name: Tests at every commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash .github/scripts/verify-history.sh
