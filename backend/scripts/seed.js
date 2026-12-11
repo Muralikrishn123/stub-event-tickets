@@ -23,15 +23,18 @@ function at(daysFromNow, hour, minute = 0) {
 const photo = (id) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
 
+// Earlier sample codes that used real artists and teams; removed so the demo shows only fictional events.
+const RETIRED_SAMPLE_CODES = ['SUNBURN-HYD', 'ARIJIT-LIVE', 'REACT-IN-26', 'IPL-SRH-CSK', 'ISL-HFC', 'MUGHAL-E-AZAM'];
+
 const sampleEvents = [
-  { code: 'SUNBURN-HYD', name: 'Sunburn Arena ft. Martin Garrix', venue: 'Gachibowli Stadium, Hyderabad', category: 'concert', startsAt: at(9, 19), price: 2499, seatsAvailable: 800, imageUrl: photo(1190298) },
-  { code: 'ARIJIT-LIVE', name: 'Arijit Singh: One Night Only', venue: 'DY Patil Stadium, Mumbai', category: 'concert', startsAt: at(21, 18, 30), price: 3999, seatsAvailable: 6, imageUrl: photo(2990835) },
-  { code: 'REACT-IN-26', name: 'React India 2026', venue: 'Taj Convention Centre, Goa', category: 'conference', startsAt: at(14, 9, 30), price: 7999, seatsAvailable: 350, imageUrl: photo(1708936) },
-  { code: 'AI-SUMMIT', name: 'Hyderabad AI Summit', venue: 'HICC, Hyderabad', category: 'conference', startsAt: at(5, 10), price: 1499, seatsAvailable: 120 },
-  { code: 'IPL-SRH-CSK', name: 'Sunrisers vs Super Kings', venue: 'Rajiv Gandhi Intl. Stadium, Hyderabad', category: 'sports', startsAt: at(3, 19, 30), price: 1200, seatsAvailable: 0, imageUrl: photo(3657154) },
-  { code: 'ISL-HFC', name: 'Hyderabad FC vs Bengaluru FC', venue: 'GMC Balayogi Stadium, Hyderabad', category: 'sports', startsAt: at(11, 19), price: 399, seatsAvailable: 1500, imageUrl: photo(1884574) },
+  { code: 'NEON-NIGHTS', name: 'Neon Nights Festival', venue: 'Gachibowli Stadium, Hyderabad', category: 'concert', startsAt: at(9, 19), price: 2499, seatsAvailable: 800, imageUrl: photo(1190298) },
+  { code: 'MONSOON-LIVE', name: 'Monsoon Melodies: Live & Unplugged', venue: 'DY Patil Stadium, Mumbai', category: 'concert', startsAt: at(21, 18, 30), price: 3999, seatsAvailable: 6, imageUrl: photo(2990835) },
+  { code: 'FE-FWD-26', name: 'Frontend Forward 2026', venue: 'Taj Convention Centre, Goa', category: 'conference', startsAt: at(14, 9, 30), price: 7999, seatsAvailable: 350, imageUrl: photo(1708936) },
+  { code: 'AI-SUMMIT', name: 'Deccan AI Summit', venue: 'HICC, Hyderabad', category: 'conference', startsAt: at(5, 10), price: 1499, seatsAvailable: 120 },
+  { code: 'T20-HAWKS', name: 'Hyderabad Hawks vs Chennai Chargers', venue: 'Rajiv Gandhi Intl. Stadium, Hyderabad', category: 'sports', startsAt: at(3, 19, 30), price: 1200, seatsAvailable: 0, imageUrl: photo(3657154) },
+  { code: 'DECCAN-UTD', name: 'Deccan United vs Bengaluru Strikers', venue: 'GMC Balayogi Stadium, Hyderabad', category: 'sports', startsAt: at(11, 19), price: 399, seatsAvailable: 1500, imageUrl: photo(1884574) },
   { code: 'HAMLET-RB', name: 'Hamlet (in Hindi)', venue: 'Ravindra Bharathi, Hyderabad', category: 'theatre', startsAt: at(7, 18), price: 600, seatsAvailable: 90, imageUrl: photo(391535) },
-  { code: 'MUGHAL-E-AZAM', name: 'Mughal-e-Azam: The Musical', venue: 'NCPA, Mumbai', category: 'theatre', startsAt: at(28, 19, 30), price: 2200, seatsAvailable: 240 },
+  { code: 'ANARKALI', name: 'Anarkali: A Musical', venue: 'NCPA, Mumbai', category: 'theatre', startsAt: at(28, 19, 30), price: 2200, seatsAvailable: 240 },
 ];
 
 async function main() {
@@ -46,6 +49,8 @@ async function main() {
     await User.updateOne({ email }, { role: 'admin' });
     console.log(`Admin ${email} already exists`);
   }
+
+  await Event.deleteMany({ code: { $in: RETIRED_SAMPLE_CODES } });
 
   for (const e of sampleEvents) {
     const existing = await Event.findOne({ code: e.code });
