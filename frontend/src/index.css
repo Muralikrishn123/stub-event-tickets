@@ -144,9 +144,10 @@ body {
   animation: fade-up 420ms ease-out both;
 }
 
+/* Uses `translate`, not `transform`, so it combines with the 3D tilt. */
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -191,4 +192,32 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   [class^='art-'], [class*=' art-'] { animation: none !important; }
+}
+
+/* ---------- Glossy 3D tilt ---------- */
+
+.tilt {
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 220ms ease-out;
+  will-change: transform;
+}
+
+.tilt:hover { transition-duration: 80ms; }
+
+.tilt-shine {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.22), transparent 45%);
+  opacity: 0;
+  transition: opacity 200ms;
+  mix-blend-mode: soft-light;
+}
+
+.tilt:hover .tilt-shine { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none !important; }
 }

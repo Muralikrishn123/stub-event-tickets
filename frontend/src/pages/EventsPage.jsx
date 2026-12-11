@@ -78,7 +78,7 @@ export default function EventsPage() {
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6">
         {events?.map((event, i) => (
           <EventStub
             key={event.id}
@@ -97,7 +97,7 @@ export default function EventsPage() {
 
 function SkeletonList() {
   return (
-    <div className="grid gap-6 xl:grid-cols-2" aria-label="Loading events">
+    <div className="grid gap-6" aria-label="Loading events">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="h-52 animate-pulse rounded-2xl bg-paper-deep" />
       ))}
