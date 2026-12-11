@@ -17,6 +17,11 @@ const eventFields = {
   category: z.enum(CATEGORIES, { error: `Category must be one of ${CATEGORIES.join(', ')}` }),
   startsAt: isoDate,
   price: z.number({ error: 'Price must be a number' }).min(0, 'Price cannot be negative'),
+  // Only https URLs, so a stored link can never run script or load mixed content.
+  imageUrl: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.url({ protocol: /^https$/, error: 'Image must be an https:// link' }).max(1000).nullable().optional(),
+  ),
 };
 
 const createSchema = z.object({

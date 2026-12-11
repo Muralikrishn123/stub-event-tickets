@@ -15,6 +15,8 @@ const eventSchema = new mongoose.Schema(
     seatsAvailable: { type: Number, required: true, min: 0 },
     // Every seat ever put on sale; used for the "sold" gauge.
     totalSeats: { type: Number, required: true, min: 0 },
+    // Optional photo shown on the ticket; the frontend draws artwork when it is missing.
+    imageUrl: { type: String, default: null },
   },
   { timestamps: true, toJSON: cleanJSON(['createdAt', 'updatedAt']) },
 );
