@@ -20,9 +20,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       # mongodb-memory-server downloads and starts a real mongod for the tests.
       - run: npm run test:coverage -- --ci
-        env:
-          # Prints why mongod could not start, if it cannot.
-          DEBUG: 'MongoMS:MongoInstance'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
