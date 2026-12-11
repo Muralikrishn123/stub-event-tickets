@@ -18,3 +18,29 @@ describe('app', () => {
     expect(res.body.error.code).toBe('NOT_FOUND');
   });
 });
+
+describe('error handling', () => {
+  const app = createApp();
+
+  it('answers malformed JSON with a 400 instead of crashing', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": ');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('hides internal error details behind a generic 500', async () => {
+    const { errorHandler } = require('../../src/middleware/errorHandler');
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+    errorHandler(new Error('database password is hunter2'), {}, res, () => {});
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' },
+    });
+  });
+});
