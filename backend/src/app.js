@@ -1,0 +1,22 @@
+const express = require('express');
+const cors = require('cors');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+/**
+ * Builds the Express app without starting a server or connecting to a
+ * database, so tests can drive it directly with Supertest.
+ */
+function createApp({ clientOrigin } = {}) {
+  const app = express();
+
+  app.use(cors(clientOrigin ? { origin: clientOrigin } : undefined));
+  app.use(express.json({ limit: '100kb' }));
+
+  app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}
+
+module.exports = { createApp };
