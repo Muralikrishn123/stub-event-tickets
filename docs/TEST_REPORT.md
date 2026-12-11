@@ -2,8 +2,8 @@
 
 Every push runs both suites on GitHub Actions (see the CI badge in the README and the
 [Actions tab](https://github.com/Muralikrishn123/stub-event-tickets/actions)).
-The coverage figures below are from the run on 11 Dec 2026. Later commits added tests (current totals: **93 backend,
-26 frontend**, all passing in CI).
+The coverage figures below are from the run on 11 Dec 2026. Later commits added tests (current totals: **99 backend,
+44 frontend**, all passing in CI).
 
 ## Summary
 

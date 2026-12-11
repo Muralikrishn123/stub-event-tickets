@@ -6,8 +6,9 @@ Stub is a full-stack event ticket booking system built for the **Incubyte Softwa
 Users browse concerts, conferences, matches and plays, book seats, and keep their tickets in a wallet.
 Admins run the "box office": they create, edit and delete events and add seats.
 
-Every event is drawn as a **paper ticket stub**, themed by category. Booking **prints** a ticket with a QR code,
-and cancelling **tears** it in half.
+Every event is drawn as a **paper ticket stub** with its own **animated artwork**: light beams and an equalizer for
+concerts, a floodlit pitch for sports, swaying curtains for theatre, a pulsing network for conferences. Booking
+**prints** a ticket with a QR code, and cancelling **tears** it in half.
 
 **Live demo:** **[stub-event-tickets.vercel.app](https://stub-event-tickets.vercel.app)** (frontend on Vercel) ·
 API at [stub-api-8tp5.onrender.com](https://stub-api-8tp5.onrender.com/api/health) (Render) · database on MongoDB Atlas.
@@ -32,7 +33,10 @@ can take about 50 seconds.
 
 **Users**
 - Register and sign in (JWT). Passwords are hashed with bcrypt.
-- Browse upcoming events, soonest first, with a live countdown and a seats-sold gauge.
+- A **featured banner** headlines the event selling fastest, with a countdown that ticks every second and a demand
+  badge worked out from real seat numbers ("Only 6 left · 99% sold").
+- Browse upcoming events, soonest first, as full-width tickets with artwork, a countdown and a seats-sold gauge.
+  Tickets tilt toward the mouse with a glossy shine.
 - Search by name and filter by venue, category, date range and price range. <kbd>Ctrl</kbd>+<kbd>K</kbd> jumps to search.
 - Book 1 to 10 tickets with a stepper and a live receipt. The ticket prints out of a slot, with a QR code and an **Add to calendar** (.ics) button.
 - The Book button turns into a **Sold out** or **Doors closed** stamp when an event is full or has started.
@@ -40,7 +44,9 @@ can take about 50 seconds.
 
 **Admins**
 - **Box office** dashboard: upcoming events, tickets sold and how full the house is.
-- Create, edit and delete events. Add seats to any event, which also reopens sold-out events.
+- Create and edit events in a pop-up form, with an optional **poster image URL** (https only, previewed in the form);
+  events without a poster use the generated artwork. Delete events, and add seats to any event, which also reopens
+  sold-out events. Stats count up when the page loads.
 
 **Business rules** (all enforced on the server and covered by tests)
 - Event codes are unique (case-insensitive). Creating or updating an event with a code in use returns `409 DUPLICATE_EVENT_CODE`.
@@ -148,7 +154,7 @@ cd frontend && npm test
 The backend integration tests use **mongodb-memory-server**, which downloads and runs a real `mongod` binary on first
 run. Nothing is mocked or kept in memory by the app itself. GitHub Actions runs both suites on every push.
 
-**Latest results: 93 backend tests and 26 frontend tests pass; backend line coverage is about 95%.**
+**Latest results: 99 backend tests and 44 frontend tests pass; backend line coverage is about 95%.**
 See **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)** for the full report and what each suite covers.
 
 ### How this was built (TDD)
@@ -185,7 +191,8 @@ Categories: `concert`, `conference`, `sports`, `theatre`.
 | --- | --- |
 | ![Sign in](screenshots/login.png) | ![Booking sheet](screenshots/booking.png) |
 | ![Printed ticket](screenshots/ticket-printed.png) | ![My Bookings](screenshots/my-tickets.png) |
-| ![Box office](screenshots/box-office.png) | ![Mobile](screenshots/mobile.png) |
+| ![Box office](screenshots/box-office.png) | ![Editing an event](screenshots/admin-edit.png) |
+| ![Mobile](screenshots/mobile.png) | |
 
 ## Deployment
 
@@ -203,6 +210,8 @@ Secrets (`MONGODB_URI`, `ADMIN_PASSWORD`) live only in the Render dashboard; `JW
 - **Payments:** a checkout step (for example Razorpay in test mode) before a booking is confirmed, with an automatic
   refund when a booking is cancelled. Bookings would get a `pending` status until payment succeeds, and seats held for
   a pending booking would be released after a timeout.
+- **Event photos from a media library:** today admins paste a poster URL; a proper upload with image resizing would be
+  better.
 - **Seat selection:** a seat map for venues with numbered seats, instead of a ticket count only.
 - **Admin booking view:** a list of bookings per event for the box office, with exports.
 - **Rate limiting and refresh tokens** on the auth endpoints.
