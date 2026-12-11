@@ -21,7 +21,8 @@ run_suite() { # $1 = backend|frontend
     installed_for[$1]="$hash"
   fi
   local out
-  if out="$(cd "$dir" && npm test --silent 2>&1)"; then
+  # GITHUB_STEP_SUMMARY is cleared so Vitest does not write its own report into the table.
+  if out="$(cd "$dir" && GITHUB_STEP_SUMMARY= npm test --silent 2>&1)"; then
     echo "✅ $(grep -Eo '[0-9]+ passed' <<<"$out" | tail -1)"
   elif grep -qiE 'No tests found|no test files found' <<<"$out"; then
     echo "–"
