@@ -5,7 +5,7 @@ const { inDays, eventData, registerUser, registerAdmin, createEvent } = require(
 
 const app = createApp();
 
-beforeAll(db.connect);
+beforeAll(db.connect, db.CONNECT_TIMEOUT_MS);
 afterEach(db.clear);
 afterAll(db.disconnect);
 
