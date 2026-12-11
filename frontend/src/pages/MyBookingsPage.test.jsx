@@ -37,6 +37,12 @@ describe('<MyBookingsPage />', () => {
     api.myBookings.mockResolvedValue({ bookings: [confirmed, past, cancelled] });
   });
 
+  it('is titled My Bookings, as the requirements name it', async () => {
+    renderPage();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Bookings' })).toBeInTheDocument();
+  });
+
   it('lists every booking with a Cancel button only where cancelling is allowed', async () => {
     renderPage();
 
