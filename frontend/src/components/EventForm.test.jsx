@@ -24,8 +24,20 @@ describe('<EventForm />', () => {
       category: 'concert',
       startsAt: new Date('2099-03-01T19:30').toISOString(),
       price: 1999,
+      imageUrl: null,
       seatsAvailable: 800,
     });
+  });
+
+  it('sends an optional poster image URL and previews it', async () => {
+    const onSubmit = vi.fn().mockResolvedValue();
+    render(<EventForm onSubmit={onSubmit} onCancel={() => {}} />);
+
+    await userEvent.type(screen.getByLabelText('Poster image URL (optional)'), 'https://example.com/poster.jpg');
+    await userEvent.click(screen.getByRole('button', { name: /create event/i }));
+
+    expect(screen.getByRole('img', { name: 'Poster preview' })).toHaveAttribute('src', 'https://example.com/poster.jpg');
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: 'https://example.com/poster.jpg' }));
   });
 
   it('does not send seats when editing (seats change only through Add seats)', async () => {
