@@ -234,7 +234,9 @@ advisory. Moving to Mongoose 9 once that incompatibility is resolved is the firs
   under my direction, and made the commits.
 - **ChatGPT.** Used at the start to understand the assessment requirements.
 
-The full, unedited conversations are in the [`prompts/`](prompts/) folder. Every commit Claude helped with has a
+The full, unedited conversations are linked in the [`prompts/`](prompts/) folder:
+[Claude session](https://claude.ai/share/77917cd4-73c9-46b0-8836-2b9be09e9077) and
+[ChatGPT session](https://chatgpt.com/share/6b1c4ef9-6bec-83ee-8b4b-0360340b6a87). Every commit Claude helped with has a
 `Co-authored-by: Claude <AI@users.noreply.github.com>` trailer.
 
 ### How I used them
