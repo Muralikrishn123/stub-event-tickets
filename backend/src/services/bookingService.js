@@ -44,7 +44,7 @@ async function book({ userId, eventId, tickets }, now = new Date()) {
   const updated = await Event.findOneAndUpdate(
     { _id: event._id, seatsAvailable: { $gte: tickets }, startsAt: { $gt: now } },
     { $inc: { seatsAvailable: -tickets } },
-    { new: true },
+    { returnDocument: 'after' },
   );
 
   if (!updated) {
@@ -87,7 +87,7 @@ async function cancel({ userId, bookingId }, now = new Date()) {
   const cancelled = await Booking.findOneAndUpdate(
     { _id: booking._id, status: 'confirmed' },
     { status: 'cancelled', cancelledAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!cancelled) throw new ConflictError('This booking is already cancelled', 'ALREADY_CANCELLED');
 
@@ -108,7 +108,7 @@ async function addSeats(eventId, seats) {
   const event = await Event.findByIdAndUpdate(
     eventId,
     { $inc: { seatsAvailable: seats, totalSeats: seats } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!event) throw new NotFoundError('Event not found');
   return event.toJSON();

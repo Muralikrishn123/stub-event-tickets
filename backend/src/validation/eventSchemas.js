@@ -2,7 +2,7 @@
 const { z } = require('zod');
 const { CATEGORIES } = require('../models/Event');
 
-const isoDate = z.coerce.date({ errorMap: () => ({ message: 'Enter a valid date and time' }) });
+const isoDate = z.coerce.date({ error: 'Enter a valid date and time' });
 
 const eventFields = {
   code: z
@@ -14,15 +14,15 @@ const eventFields = {
     .transform((c) => c.toUpperCase()),
   name: z.string().trim().min(1, 'Name is required').max(120),
   venue: z.string().trim().min(1, 'Venue is required').max(160),
-  category: z.enum(CATEGORIES, { errorMap: () => ({ message: `Category must be one of ${CATEGORIES.join(', ')}` }) }),
+  category: z.enum(CATEGORIES, { error: `Category must be one of ${CATEGORIES.join(', ')}` }),
   startsAt: isoDate,
-  price: z.number({ invalid_type_error: 'Price must be a number' }).min(0, 'Price cannot be negative'),
+  price: z.number({ error: 'Price must be a number' }).min(0, 'Price cannot be negative'),
 };
 
 const createSchema = z.object({
   ...eventFields,
   seatsAvailable: z
-    .number({ invalid_type_error: 'Seats must be a number' })
+    .number({ error: 'Seats must be a number' })
     .int('Seats must be a whole number')
     .min(0, 'Seats cannot be negative'),
 });
@@ -60,7 +60,7 @@ const searchSchema = z
 
 const seatsSchema = z.object({
   seats: z
-    .number({ invalid_type_error: 'Seats must be a number', required_error: 'Seats is required' })
+    .number({ error: (issue) => (issue.input === undefined ? 'Seats is required' : 'Seats must be a number') })
     .int('Seats must be a whole number')
     .min(1, 'Add at least 1 seat'),
 });
