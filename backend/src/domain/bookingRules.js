@@ -5,6 +5,14 @@
  */
 const { ValidationError, ConflictError, ForbiddenError } = require('../errors');
 
+function hasStarted(startsAt, now) {
+  return new Date(startsAt) <= now;
+}
+
+function eventStartedError() {
+  return new ConflictError('This event has already started', 'EVENT_STARTED');
+}
+
 function assertValidTicketCount(tickets, seatsAvailable) {
   if (typeof tickets !== 'number' || !Number.isInteger(tickets) || tickets < 1) {
     throw new ValidationError('Tickets must be a whole number of at least 1');
@@ -18,9 +26,7 @@ function assertValidTicketCount(tickets, seatsAvailable) {
 }
 
 function assertEventBookable(event, now) {
-  if (new Date(event.startsAt) <= now) {
-    throw new ConflictError('This event has already started', 'EVENT_STARTED');
-  }
+  if (hasStarted(event.startsAt, now)) throw eventStartedError();
 }
 
 function calculateTotal(unitPrice, tickets) {
@@ -34,12 +40,11 @@ function assertCancellable(booking, userId, eventStartsAt, now) {
   if (booking.status === 'cancelled') {
     throw new ConflictError('This booking is already cancelled', 'ALREADY_CANCELLED');
   }
-  if (new Date(eventStartsAt) <= now) {
-    throw new ConflictError('This event has already started', 'EVENT_STARTED');
-  }
+  if (hasStarted(eventStartsAt, now)) throw eventStartedError();
 }
 
 module.exports = {
+  hasStarted,
   assertValidTicketCount,
   assertEventBookable,
   calculateTotal,
