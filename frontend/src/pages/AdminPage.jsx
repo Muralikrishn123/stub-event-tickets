@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
+import Dialog from '../components/Dialog';
+import EventArt from '../components/EventArt';
 import EventForm from '../components/EventForm';
 import PageHeader from '../components/PageHeader';
-import { themeFor } from '../lib/categories';
 import { formatDay, formatTime } from '../lib/dates';
 import { formatPrice } from '../lib/eventStatus';
+import { useToast } from '../context/ToastContext';
+import useCountUp from '../hooks/useCountUp';
 
 /** Box Office: the admin view to create, edit and delete events and add seats. */
 export default function AdminPage() {
   const [events, setEvents] = useState(null);
   const [error, setError] = useState(null);
   const [editing, setEditing] = useState(null); // null | 'new' | event
-  const [notice, setNotice] = useState(null);
+  const toast = useToast();
 
   const load = useCallback(() => {
     api
@@ -22,10 +25,7 @@ export default function AdminPage() {
 
   useEffect(load, [load]);
 
-  function flash(message) {
-    setNotice(message);
-    setTimeout(() => setNotice(null), 2500);
-  }
+  const flash = (message) => toast.show(message);
 
   async function save(payload) {
     if (editing === 'new') {
@@ -63,16 +63,11 @@ export default function AdminPage() {
       </PageHeader>
 
       <div className="mb-8 grid grid-cols-3 gap-3 sm:gap-4">
-        <Stat label="Upcoming events" value={events?.length ?? '–'} />
+        <Stat label="Upcoming events" value={events ? events.length : '–'} />
         <Stat label="Tickets sold" value={totals.sold} />
-        <Stat label="House full" value={`${occupancy}%`} />
+        <Stat label="House full" value={occupancy} suffix="%" />
       </div>
 
-      {notice && (
-        <p role="status" className="fade-up mb-4 rounded-lg bg-ok/10 px-4 py-2 font-semibold text-ok">
-          {notice}
-        </p>
-      )}
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-stamp/10 px-4 py-2 font-semibold text-stamp-dark">
           {error}
@@ -80,17 +75,14 @@ export default function AdminPage() {
       )}
 
       {editing && (
-        <div className="fade-up mb-8 rounded-3xl border-2 border-ink bg-white/60 p-6">
-          <h2 className="mb-5 text-2xl font-extrabold tracking-tight">
-            {editing === 'new' ? 'New event' : `Edit ${editing.code}`}
-          </h2>
+        <Dialog title={editing === 'new' ? 'New event' : `Edit ${editing.code}`} onClose={() => setEditing(null)} wide>
           <EventForm
             key={editing === 'new' ? 'new' : editing.id}
             event={editing === 'new' ? undefined : editing}
             onSubmit={save}
             onCancel={() => setEditing(null)}
           />
-        </div>
+        </Dialog>
       )}
 
       <ul className="grid gap-3">
@@ -112,11 +104,15 @@ export default function AdminPage() {
   );
 }
 
-function Stat({ label, value }) {
+function Stat({ label, value, suffix = '' }) {
+  const shown = useCountUp(typeof value === 'number' ? value : 0);
   return (
     <div className="rounded-2xl bg-ink p-4 text-paper sm:p-5">
       <p className="font-mono text-[10px] tracking-[0.2em] text-paper/60 uppercase">{label}</p>
-      <p className="mt-1 font-mono text-2xl font-bold sm:text-4xl">{value}</p>
+      <p className="mt-1 font-mono text-2xl font-bold tabular-nums sm:text-4xl">
+        {typeof value === 'number' ? shown : value}
+        {typeof value === 'number' && suffix}
+      </p>
     </div>
   );
 }
@@ -124,7 +120,6 @@ function Stat({ label, value }) {
 function AdminRow({ event, onEdit, onChanged, onError }) {
   const [seats, setSeats] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const theme = themeFor(event.category);
   const total = event.totalSeats ?? event.seatsAvailable;
   const soldPercent = total ? Math.round(((total - event.seatsAvailable) / total) * 100) : 0;
 
@@ -141,8 +136,8 @@ function AdminRow({ event, onEdit, onChanged, onError }) {
   return (
     <li className="grid items-center gap-4 rounded-2xl bg-white/70 p-4 shadow-sm md:grid-cols-[1fr_200px_auto]">
       <div className="flex items-center gap-4">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl ${theme.chip}`} aria-hidden>
-          {theme.glyph}
+        <span className="h-12 w-16 shrink-0 overflow-hidden rounded-xl" aria-hidden>
+          <EventArt event={event} />
         </span>
         <div className="min-w-0">
           <p className="truncate font-bold">{event.name}</p>

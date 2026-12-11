@@ -39,6 +39,7 @@ function RequireAdmin() {
 
 function Shell() {
   const { user, isAdmin, signOut } = useAuth();
+  const { pathname } = useLocation();
   const link = ({ isActive }) =>
     `rounded-full px-3.5 py-1.5 text-sm font-bold transition ${isActive ? 'bg-ink text-paper' : 'hover:bg-ink/10'}`;
 
@@ -67,7 +68,8 @@ function Shell() {
           </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      {/* Re-keyed on navigation so each page fades in. */}
+      <main key={pathname} className="fade-up mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Outlet />
       </main>
     </div>

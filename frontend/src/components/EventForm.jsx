@@ -16,6 +16,7 @@ export default function EventForm({ event, onSubmit, onCancel }) {
     category: event?.category ?? 'concert',
     startsAt: event ? toLocalInput(event.startsAt) : '',
     price: event ? String(event.price) : '',
+    imageUrl: event?.imageUrl ?? '',
     seatsAvailable: '',
   });
   const [error, setError] = useState(null);
@@ -34,6 +35,7 @@ export default function EventForm({ event, onSubmit, onCancel }) {
       category: form.category,
       startsAt: form.startsAt ? new Date(form.startsAt).toISOString() : '',
       price: form.price === '' ? '' : Number(form.price),
+      imageUrl: form.imageUrl.trim() || null,
     };
     if (!editing) payload.seatsAvailable = form.seatsAvailable === '' ? '' : Number(form.seatsAvailable);
 
@@ -71,6 +73,21 @@ export default function EventForm({ event, onSubmit, onCancel }) {
       </Field>
       <Field label="Ticket price (₹)" id="price">
         <input id="price" type="number" min="0" step="0.01" value={form.price} onChange={set('price')} className={inputClass} />
+      </Field>
+      <Field label="Poster image URL (optional)" id="imageUrl" wide>
+        <div className="flex items-center gap-3">
+          <input
+            id="imageUrl"
+            type="url"
+            value={form.imageUrl}
+            onChange={set('imageUrl')}
+            placeholder="https://… (leave empty to use the artwork)"
+            className={inputClass}
+          />
+          {form.imageUrl.trim() && (
+            <img src={form.imageUrl.trim()} alt="Poster preview" className="h-12 w-16 shrink-0 rounded-lg object-cover ring-1 ring-ink/15" />
+          )}
+        </div>
       </Field>
       {!editing && (
         <Field label="Seats" id="seatsAvailable">

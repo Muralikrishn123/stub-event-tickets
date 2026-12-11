@@ -7,6 +7,7 @@ import FilterBar, { EMPTY_FILTERS, hasFilters } from '../components/FilterBar';
 import PageHeader from '../components/PageHeader';
 import useNow from '../hooks/useNow';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { pickFeatured } from '../lib/featured';
 
 const SEARCH_DELAY_MS = 250;
@@ -22,6 +23,7 @@ function toSearchParams(filters) {
 
 export default function EventsPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const now = useNow();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [events, setEvents] = useState(null);
@@ -51,6 +53,7 @@ export default function EventsPage() {
 
   async function book(event, tickets) {
     const { booking } = await api.book(event.id, tickets);
+    toast.show(`Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${event.name}`);
     // Refresh so the seat gauge shows the new count.
     load(filters);
     return booking;

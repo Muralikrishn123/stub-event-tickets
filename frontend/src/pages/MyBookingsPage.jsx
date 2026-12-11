@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
+import { useToast } from '../context/ToastContext';
 import { canCancel } from '../lib/eventStatus';
 import { downloadIcs } from '../lib/ics';
 import TicketStub from '../components/TicketStub';
@@ -59,6 +60,7 @@ export default function MyBookingsPage() {
 }
 
 function BookingItem({ booking, onUpdated }) {
+  const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   const [tearing, setTearing] = useState(false);
   const [error, setError] = useState(null);
@@ -72,6 +74,7 @@ function BookingItem({ booking, onUpdated }) {
         new Promise((resolve) => setTimeout(resolve, TEAR_MS)),
       ]);
       onUpdated(updated);
+      toast.show(`Cancelled. ${booking.tickets} ${booking.tickets === 1 ? 'seat is' : 'seats are'} back on sale`);
     } catch (err) {
       setError(err.message);
     } finally {
