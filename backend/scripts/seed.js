@@ -18,14 +18,19 @@ function at(daysFromNow, hour, minute = 0) {
   return d;
 }
 
+// Free-to-use photos from Pexels (pexels.com/license). Two samples are left without a
+// photo on purpose, to show the artwork the frontend draws when an event has none.
+const photo = (id) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
+
 const sampleEvents = [
-  { code: 'SUNBURN-HYD', name: 'Sunburn Arena ft. Martin Garrix', venue: 'Gachibowli Stadium, Hyderabad', category: 'concert', startsAt: at(9, 19), price: 2499, seatsAvailable: 800 },
-  { code: 'ARIJIT-LIVE', name: 'Arijit Singh: One Night Only', venue: 'DY Patil Stadium, Mumbai', category: 'concert', startsAt: at(21, 18, 30), price: 3999, seatsAvailable: 6 },
-  { code: 'REACT-IN-26', name: 'React India 2026', venue: 'Taj Convention Centre, Goa', category: 'conference', startsAt: at(14, 9, 30), price: 7999, seatsAvailable: 350 },
+  { code: 'SUNBURN-HYD', name: 'Sunburn Arena ft. Martin Garrix', venue: 'Gachibowli Stadium, Hyderabad', category: 'concert', startsAt: at(9, 19), price: 2499, seatsAvailable: 800, imageUrl: photo(1190298) },
+  { code: 'ARIJIT-LIVE', name: 'Arijit Singh: One Night Only', venue: 'DY Patil Stadium, Mumbai', category: 'concert', startsAt: at(21, 18, 30), price: 3999, seatsAvailable: 6, imageUrl: photo(2990835) },
+  { code: 'REACT-IN-26', name: 'React India 2026', venue: 'Taj Convention Centre, Goa', category: 'conference', startsAt: at(14, 9, 30), price: 7999, seatsAvailable: 350, imageUrl: photo(1708936) },
   { code: 'AI-SUMMIT', name: 'Hyderabad AI Summit', venue: 'HICC, Hyderabad', category: 'conference', startsAt: at(5, 10), price: 1499, seatsAvailable: 120 },
-  { code: 'IPL-SRH-CSK', name: 'Sunrisers vs Super Kings', venue: 'Rajiv Gandhi Intl. Stadium, Hyderabad', category: 'sports', startsAt: at(3, 19, 30), price: 1200, seatsAvailable: 0 },
-  { code: 'ISL-HFC', name: 'Hyderabad FC vs Bengaluru FC', venue: 'GMC Balayogi Stadium, Hyderabad', category: 'sports', startsAt: at(11, 19), price: 399, seatsAvailable: 1500 },
-  { code: 'HAMLET-RB', name: 'Hamlet (in Hindi)', venue: 'Ravindra Bharathi, Hyderabad', category: 'theatre', startsAt: at(7, 18), price: 600, seatsAvailable: 90 },
+  { code: 'IPL-SRH-CSK', name: 'Sunrisers vs Super Kings', venue: 'Rajiv Gandhi Intl. Stadium, Hyderabad', category: 'sports', startsAt: at(3, 19, 30), price: 1200, seatsAvailable: 0, imageUrl: photo(3657154) },
+  { code: 'ISL-HFC', name: 'Hyderabad FC vs Bengaluru FC', venue: 'GMC Balayogi Stadium, Hyderabad', category: 'sports', startsAt: at(11, 19), price: 399, seatsAvailable: 1500, imageUrl: photo(1884574) },
+  { code: 'HAMLET-RB', name: 'Hamlet (in Hindi)', venue: 'Ravindra Bharathi, Hyderabad', category: 'theatre', startsAt: at(7, 18), price: 600, seatsAvailable: 90, imageUrl: photo(391535) },
   { code: 'MUGHAL-E-AZAM', name: 'Mughal-e-Azam: The Musical', venue: 'NCPA, Mumbai', category: 'theatre', startsAt: at(28, 19, 30), price: 2200, seatsAvailable: 240 },
 ];
 
@@ -43,8 +48,11 @@ async function main() {
   }
 
   for (const e of sampleEvents) {
-    const exists = await Event.exists({ code: e.code });
-    if (!exists) {
+    const existing = await Event.findOne({ code: e.code });
+    if (existing) {
+      // Add the sample photo to events seeded before images existed; never overwrite an admin's choice.
+      if (e.imageUrl && !existing.imageUrl) await Event.updateOne({ _id: existing._id }, { imageUrl: e.imageUrl });
+    } else {
       // Give sold-out and nearly sold-out samples a realistic "sold" total.
       const totalSeats = e.seatsAvailable < 10 ? 500 : e.seatsAvailable + Math.floor(e.seatsAvailable * 0.4);
       await Event.create({ ...e, totalSeats });
