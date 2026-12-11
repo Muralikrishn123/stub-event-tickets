@@ -1,6 +1,7 @@
 const express = require('express');
 const { z } = require('zod');
 const eventService = require('../services/eventService');
+const bookingService = require('../services/bookingService');
 const { CATEGORIES } = require('../models/Event');
 const { validate } = require('../middleware/validate');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
@@ -61,6 +62,13 @@ const searchSchema = z
     path: ['from'],
   });
 
+const seatsSchema = z.object({
+  seats: z
+    .number({ invalid_type_error: 'Seats must be a number', required_error: 'Seats is required' })
+    .int('Seats must be a whole number')
+    .min(1, 'Add at least 1 seat'),
+});
+
 const router = express.Router();
 router.use(requireAuth);
 
@@ -83,6 +91,21 @@ router.put('/:id', requireAdmin, validate(updateSchema), async (req, res) => {
 router.delete('/:id', requireAdmin, async (req, res) => {
   await eventService.remove(req.params.id);
   res.status(204).end();
+});
+
+// The ticket count is checked by the booking rules (domain layer), which own
+// the "whole number, at least 1, no more than the seats left" rule.
+router.post('/:id/book', async (req, res) => {
+  const booking = await bookingService.book({
+    userId: req.user.id,
+    eventId: req.params.id,
+    tickets: req.body?.tickets,
+  });
+  res.status(201).json({ booking });
+});
+
+router.post('/:id/add-seats', requireAdmin, validate(seatsSchema), async (req, res) => {
+  res.json({ event: await bookingService.addSeats(req.params.id, req.valid.body.seats) });
 });
 
 module.exports = router;
