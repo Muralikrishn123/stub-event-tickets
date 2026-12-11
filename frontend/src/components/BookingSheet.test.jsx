@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import BookingSheet from './BookingSheet';
 
 const event = {
@@ -24,7 +25,11 @@ function setup(props = {}) {
     bookedAt: '2026-12-12T10:00:00Z',
     event,
   });
-  render(<BookingSheet event={event} onConfirm={onConfirm} onClose={() => {}} {...props} />);
+  render(
+    <MemoryRouter>
+      <BookingSheet event={event} onConfirm={onConfirm} onClose={() => {}} {...props} />
+    </MemoryRouter>,
+  );
   return { onConfirm };
 }
 
