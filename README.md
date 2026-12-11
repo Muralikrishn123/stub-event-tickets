@@ -205,6 +205,14 @@ The full, unedited conversations are in the [`prompts/`](prompts/) folder. Every
 
 ### My reflection
 
-<!-- Krishna: write this part yourself, in your own words. For example: what you learned about TDD from reading the
-red/green commits, which decisions you'd defend in the interview, what you'd do differently, and how AI changed your
-workflow (speed, what you still had to check, where it needed correcting). -->
+**What I learned about TDD.** I learned that writing tests before code helps me understand requirements better and
+catch bugs early. The Red-Green-Refactor cycle made my development more structured and gave me confidence in my code.
+
+**Where AI helped, and where I stepped in.** AI helped me with test cases, debugging, and improving code structure.
+However, I had to verify its suggestions, especially around booking logic, seat availability, and edge cases.
+
+**What I would do differently.** I would spend more time planning the architecture and identifying edge cases before
+implementation. I would also write more integration tests earlier.
+
+**How AI changed my workflow.** AI helped me save time on repetitive tasks and explore solutions faster. It allowed me
+to focus more on logic and design, while I still reviewed and validated everything myself.
