@@ -52,7 +52,7 @@ function Shell() {
               Events
             </NavLink>
             <NavLink to="/bookings" className={link}>
-              My tickets
+              My Bookings
             </NavLink>
             {isAdmin && (
               <NavLink to="/admin" className={link}>

@@ -138,7 +138,7 @@ export default function BookingSheet({ event, onConfirm, onClose }) {
                 to="/bookings"
                 className="flex-1 rounded-xl bg-ink px-4 py-3 text-center font-bold text-paper hover:bg-stamp"
               >
-                View my tickets
+                View my bookings
               </Link>
             </div>
           </div>

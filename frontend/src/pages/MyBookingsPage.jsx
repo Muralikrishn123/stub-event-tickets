@@ -29,7 +29,7 @@ export default function MyBookingsPage() {
     <section>
       <PageHeader
         kicker="Your wallet"
-        title="My tickets"
+        title="My Bookings"
         subtitle={bookings ? `${active} active · ${bookings.length} total` : 'Loading your tickets…'}
       />
 
