@@ -221,3 +221,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tilt { transform: none !important; }
 }
+
+/* A countdown digit drops in each time it changes (the element is re-keyed). */
+.tick { animation: tick 380ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes tick { from { translate: 0 -40%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tick { animation: none; } }

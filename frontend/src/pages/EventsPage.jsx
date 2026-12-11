@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import BookingSheet from '../components/BookingSheet';
 import EventStub from '../components/EventStub';
+import FeaturedEvent from '../components/FeaturedEvent';
 import FilterBar, { EMPTY_FILTERS, hasFilters } from '../components/FilterBar';
 import PageHeader from '../components/PageHeader';
 import useNow from '../hooks/useNow';
 import { useAuth } from '../context/AuthContext';
+import { pickFeatured } from '../lib/featured';
 
 const SEARCH_DELAY_MS = 250;
 
@@ -44,6 +46,9 @@ export default function EventsPage() {
     return () => clearTimeout(id);
   }, [filters, load]);
 
+  // Feature the hottest event only on the unfiltered list, so search results stay focused.
+  const featured = !hasFilters(filters) && events ? pickFeatured(events, now) : null;
+
   async function book(event, tickets) {
     const { booking } = await api.book(event.id, tickets);
     // Refresh so the seat gauge shows the new count.
@@ -58,6 +63,8 @@ export default function EventsPage() {
         title="What’s on"
         subtitle="Concerts, conferences, matches and plays. Grab a stub before they’re gone."
       />
+
+      {featured && <FeaturedEvent event={featured} onBook={setSelected} />}
 
       <FilterBar filters={filters} onChange={setFilters} />
 

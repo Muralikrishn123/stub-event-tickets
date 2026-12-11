@@ -5,7 +5,7 @@ import { useState } from 'react';
  * draws animated artwork for its category. The event code seeds small
  * variations (beam angles, node layout, colours) so no two tickets look alike.
  */
-export default function EventArt({ event, className = '' }) {
+export default function EventArt({ event, className = '', anchor = 'center' }) {
   const [photoFailed, setPhotoFailed] = useState(false);
 
   if (event.imageUrl && !photoFailed) {
@@ -27,7 +27,7 @@ export default function EventArt({ event, className = '' }) {
       aria-label={`${event.name} artwork`}
       data-art={ART[event.category] ? event.category : 'conference'}
       viewBox="0 0 200 200"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio={anchor === 'bottom' ? 'xMidYMax slice' : 'xMidYMid slice'}
       className={`h-full w-full ${className}`}
     >
       <Art seed={hash(event.code ?? event.name)} id={`art-${slug(event.code ?? event.name)}`} />
