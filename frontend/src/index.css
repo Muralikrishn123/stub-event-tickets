@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* Stub design tokens: paper, ink and a rubber-stamp red. */
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-paper: #f4eee2;
+  --color-paper-deep: #e9e0cd;
+  --color-ink: #1d1a16;
+  --color-ink-soft: #5c554b;
+  --color-stamp: #d9442b;
+  --color-stamp-dark: #b23219;
+  --color-ok: #2f7d4f;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+}
+
+body {
+  min-height: 100vh;
+  /* A faint paper grain made from two gradients, no image needed. */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(29 26 22 / 0.06) 1px, transparent 0),
+    linear-gradient(180deg, transparent, rgb(29 26 22 / 0.03));
+  background-size: 18px 18px, 100% 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-stamp);
+  outline-offset: 2px;
+}
+
+/* ---------- Ticket stub shape ---------- */
+
+/*
+ * A stub is two halves joined by a perforation. Each half gets two notches
+ * cut out where the halves meet, using radial-gradient masks, so the card
+ * looks like a real ticket on any background.
+ */
+.stub-main {
+  --notch: 14px;
+  mask:
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+.stub-tail {
+  --notch: 14px;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+/* On narrow screens the stub stacks: notches move to the left/right edges. */
+@media (max-width: 639px) {
+  .stub-main {
+    mask:
+      radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+  }
+  .stub-tail {
+    mask:
+      radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+  }
+}
+
+.perforation {
+  background-image: linear-gradient(to bottom, currentColor 50%, transparent 0);
+  background-size: 2px 10px;
+  background-repeat: repeat-y;
+  background-position: center;
+}
+
+@media (max-width: 639px) {
+  .perforation {
+    background-image: linear-gradient(to right, currentColor 50%, transparent 0);
+    background-size: 10px 2px;
+    background-repeat: repeat-x;
+  }
+}
+
+/* ---------- Rubber stamp ---------- */
+
+.stamp {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 3px double currentColor;
+  border-radius: 6px;
+  padding: 0.15rem 0.6rem;
+  transform: rotate(-8deg);
+  opacity: 0.9;
+}
+
+.stamp-in {
+  animation: stamp-in 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes stamp-in {
+  from { transform: rotate(-8deg) scale(2.2); opacity: 0; }
+  to { transform: rotate(-8deg) scale(1); opacity: 0.9; }
+}
+
+/* ---------- Ticket printing ---------- */
+
+.print-slot {
+  overflow: hidden;
+  border-top: 6px solid var(--color-ink);
+  border-radius: 4px 4px 0 0;
+}
+
+.ticket-print {
+  animation: ticket-print 1.4s steps(14, end) both;
+}
+
+@keyframes ticket-print {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+/* ---------- Tearing a ticket ---------- */
+
+.tear-away {
+  transform-origin: 0% 100%;
+  animation: tear-away 700ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes tear-away {
+  0% { transform: rotate(0) translate(0, 0); }
+  25% { transform: rotate(4deg) translate(4px, -2px); }
+  100% { transform: rotate(28deg) translate(60px, 180px); opacity: 0; }
+}
+
+.fade-up {
+  animation: fade-up 420ms ease-out both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-print,
+  .tear-away,
+  .stamp-in,
+  .fade-up {
+    animation-duration: 1ms;
+  }
+}
