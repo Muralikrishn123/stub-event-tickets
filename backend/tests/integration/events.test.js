@@ -36,6 +36,7 @@ describe('POST /api/events', () => {
       price: 4500,
       seatsAvailable: 500,
       totalSeats: 500,
+      imageUrl: null,
     });
   });
 
@@ -77,6 +78,44 @@ describe('POST /api/events', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.details).toEqual(expect.arrayContaining([expect.objectContaining({ field })]));
+  });
+});
+
+describe('event images', () => {
+  const photo = 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200';
+
+  it('stores an optional https image URL on create', async () => {
+    const res = await request(app).post('/api/events').set(as(admin.token)).send(eventData({ imageUrl: photo }));
+
+    expect(res.status).toBe(201);
+    expect(res.body.event.imageUrl).toBe(photo);
+  });
+
+  it('returns imageUrl as null when no image is given', async () => {
+    const event = await createEvent(app, admin.token);
+
+    expect(event.imageUrl).toBeNull();
+  });
+
+  it.each(['javascript:alert(1)', 'http://insecure.example.com/a.jpg', 'not a url'])(
+    'rejects %p as an image URL',
+    async (imageUrl) => {
+      const res = await request(app).post('/api/events').set(as(admin.token)).send(eventData({ imageUrl }));
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'imageUrl' })]));
+    },
+  );
+
+  it('lets an admin change or remove the image', async () => {
+    const event = await createEvent(app, admin.token, { imageUrl: photo });
+
+    const changed = await request(app).put(`/api/events/${event.id}`).set(as(admin.token)).send({ imageUrl: `${photo}&v=2` });
+    const removed = await request(app).put(`/api/events/${event.id}`).set(as(admin.token)).send({ imageUrl: null });
+
+    expect(changed.body.event.imageUrl).toBe(`${photo}&v=2`);
+    expect(removed.status).toBe(200);
+    expect(removed.body.event.imageUrl).toBeNull();
   });
 });
 
