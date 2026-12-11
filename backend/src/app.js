@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
+const eventRoutes = require('./routes/events');
 
 /**
  * Builds the Express app without starting a server or connecting to a
@@ -15,6 +16,7 @@ function createApp({ clientOrigin } = {}) {
 
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes);
+  app.use('/api/events', eventRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
