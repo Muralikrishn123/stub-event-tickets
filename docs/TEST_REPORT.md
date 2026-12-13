@@ -1,32 +1,39 @@
 # Test report
 
-Every push runs both suites on GitHub Actions (see the CI badge in the README and the
-[Actions tab](https://github.com/Muralikrishn123/stub-event-tickets/actions)).
-The coverage figures below are from the run on 11 Dec 2026. Later commits added tests (current totals: **99 backend,
-44 frontend**, all passing in CI).
+On 13 December 2026, **143 of 143 automated tests passed** locally at commit
+[`b3b5b40`](https://github.com/Muralikrishn123/stub-event-tickets/commit/b3b5b400432260fe8e0f1045360b964ee93810e9).
+The production build and [GitHub Actions CI](https://github.com/Muralikrishn123/stub-event-tickets/actions/runs/48858944410) also passed.
 
 ## Summary
 
-| Suite | Runner | Files | Tests | Result |
-| --- | --- | --- | --- | --- |
-| Backend unit + integration | Jest, Supertest, real MongoDB (mongodb-memory-server) | 6 | 91 | ✅ all passed |
-| Frontend components and helpers | Vitest, Testing Library, jsdom | 6 | 25 | ✅ all passed |
+| Suite | Runner | Files | Passed | Failed |
+| --- | --- | ---: | ---: | ---: |
+| Backend unit and integration | Jest, Supertest, MongoDB | 6 | 99 | 0 |
+| Frontend components and helpers | Vitest, Testing Library, jsdom | 10 | 44 | 0 |
+| **Total** | | **16** | **143** | **0** |
 
-The backend integration tests start a real `mongod` process for each run. Nothing in the app is mocked or stored in
-memory instead of the database.
+The local run used Node.js 26.13.1 on Windows. The backend tests connected to an isolated
+MongoDB 8.0 instance through `MONGODB_TEST_URI`. CI uses Node.js 22 and mongodb-memory-server.
 
-## Tests at every commit
+## Browser check
 
-The **TDD history check** workflow (`.github/workflows/history.yml`) checks out every commit in order and runs both
-suites, so the red → green pattern can be verified rather than taken on trust: each `(red)` commit fails because its
-tests come before the code, and every other commit passes. The table is in that workflow's run summary on the
-[Actions tab](https://github.com/Muralikrishn123/stub-event-tickets/actions/workflows/history.yml).
+A separate Chrome run used the production frontend build, Express API and an isolated MongoDB database.
+An admin created an event with one seat, changed the price to ₹50 and added a second seat.
+At a 390 px viewport, a new customer registered, searched for the event, booked both tickets and
+cancelled through My Bookings. The database showed a ₹100 total, cancelled status and two available
+seats. The admin then deleted the event, leaving zero events in the test database.
+This check is separate from the 143 automated tests.
+
+## TDD history
+
+The [history workflow run](https://github.com/Muralikrishn123/stub-event-tickets/actions/runs/48842923296)
+passed through `ad1828b`. The 21 subsequent commits fall outside that run.
 
 ## Backend coverage (Jest)
 
 | File | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- | --- |
-| **All files** | **94.88** | **81.5** | **100** | **95.71** |
+| **All files** | **95.89** | **82.66** | **100** | **96.84** |
 | src/domain/bookingRules.js | 100 | 100 | 100 | 100 |
 | src/services/bookingService.js | 92.3 | 85 | 100 | 93.18 |
 | src/services/eventService.js | 93.75 | 86.11 | 100 | 94.44 |
@@ -35,21 +42,25 @@ tests come before the code, and every other commit passes. The table is in that 
 | src/models/* | 100 | 85.71 | 100 | 100 |
 | src/middleware/auth.js | 100 | 100 | 100 | 100 |
 | src/middleware/validate.js | 100 | 85.71 | 100 | 100 |
-| src/middleware/errorHandler.js | 66.66 | 50 | 100 | 72.72 |
+| src/middleware/errorHandler.js | 91.66 | 87.5 | 100 | 100 |
 
 The uncovered lines are defensive branches that are hard to reach through the API: for example the duplicate-key
 fallbacks that only fire when two requests race past the "already exists" check, and the compensation step that
-returns seats if saving a booking fails. Later commits added tests for the error handler.
+returns seats if saving a booking fails.
 
 ## Frontend coverage (Vitest)
 
 | Area | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- | --- |
-| **All tested files** | **82.89** | **88.49** | **78.18** | **84.09** |
-| components (EventStub, BookingSheet, EventForm, SeatGauge, TicketStub) | 92.95 | 90.41 | 83.33 | 96.77 |
-| pages/MyBookingsPage.jsx | 87.09 | 90 | 80 | 85.71 |
+| **All tested files** | **91.03** | **86.31** | **90.65** | **92.50** |
+| components | 93.63 | 88.28 | 91.07 | 96.42 |
+| context | 100 | 66.66 | 100 | 100 |
+| hooks | 87.50 | 100 | 80 | 100 |
+| lib | 83.87 | 83.33 | 95.23 | 82.35 |
+| pages/MyBookingsPage.jsx | 87.87 | 86.36 | 80 | 86.66 |
 
-(Measured before `ics.test.js` was added, which covers the calendar export.)
+Vitest measures the frontend files loaded by the test suite. Jest includes backend source files
+except `src/server.js`.
 
 ## What the tests cover
 
@@ -85,7 +96,13 @@ event form's payloads (seats not sent on edit) and the calendar export.
 
 ## How to reproduce
 
+Run these commands from the repository root. By default the backend downloads and starts a
+temporary MongoDB server. To use a dedicated local test instance, set `MONGODB_TEST_URI` first.
+
 ```bash
-cd backend && npm install && npm run test:coverage
-cd frontend && npm install && npm run test:coverage
+npm --prefix backend install
+npm --prefix backend run test:coverage
+npm --prefix frontend install
+npm --prefix frontend run test:coverage
+npm --prefix frontend run build
 ```
