@@ -146,15 +146,13 @@ user account. On Windows, use `copy .env.example .env` instead of `cp`.
 ## Tests
 
 ```bash
-cd backend && npm test            # unit + integration tests (starts a real throwaway MongoDB)
-cd backend && npm run test:coverage
-cd frontend && npm test
+npm --prefix backend run test:coverage
+npm --prefix frontend run test:coverage
+npm --prefix frontend run build
 ```
 
-The backend integration tests use **mongodb-memory-server**, which downloads and runs a real `mongod` binary on first
-run. Nothing is mocked or kept in memory by the app itself. GitHub Actions runs both suites on every push.
-
-**Latest results: 99 backend tests and 44 frontend tests pass; backend line coverage is about 95%.**
+**All 143 tests passed on 13 December 2026** (99 backend and 44 frontend).
+Line coverage reached 96.84% for the backend and 92.50% for tested frontend files.
 See **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)** for the full report and what each suite covers.
 
 ### How this was built (TDD)
